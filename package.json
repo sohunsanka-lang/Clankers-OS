@@ -1,0 +1,27 @@
+{
+  "name": "clankers-os",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clankers Forge: a live map of the Clankers fleet (skill library, report kit, template and client repos) with plain-English operations through a CLI and an MCP server.",
+  "bin": {
+    "clankers": "src/cli.ts"
+  },
+  "scripts": {
+    "clankers": "bun src/cli.ts",
+    "mcp": "bun src/mcp.ts",
+    "smoke-mcp": "bun scripts/smoke-mcp.ts",
+    "install-forge": "bun scripts/install.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

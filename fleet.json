@@ -1,0 +1,29 @@
+{
+  "_comment": "The Clankers fleet. Paths are relative to root. kind: library (the skill source), kit (the report kit), template, client. markers are words that mark a line as client-specific when sorting a client's edits into settings and fixes.",
+  "root": "/Users/sohun/projects",
+  "repos": [
+    { "name": "Automations-for-Customers", "kind": "library", "path": "Automations-for-Customers", "github": "sohunsanka-lang/Automations-for-Customers" },
+    { "name": "clankers-report-kit", "kind": "kit", "path": "clankers-report-kit", "github": "sohunsanka-lang/clankers-report-kit" },
+    { "name": "TTS-Automations-Template", "kind": "template", "path": "TTS-Automations-Template", "github": "sohunsanka-lang/TTS-Automations-Template" },
+    { "name": "Clankers-setup-clients", "kind": "template", "path": "Clankers-setup-clients", "github": "sohunsanka-lang/Clankers-setup-clients" },
+    { "name": "CSC-TTS-Automations", "kind": "client", "client": "csc", "path": "CSC-TTS-Automations", "github": "sohunsanka-lang/CSC-TTS-Automations", "markers": ["Clean Skin Club", "CSC", "csc"] },
+    { "name": "Cakesbody-TTS-Automations", "kind": "client", "client": "cakesbody", "path": "Cakesbody-TTS-Automations", "github": "sohunsanka-lang/Cakesbody-TTS-Automations", "markers": ["Cakesbody", "cakesbody"] },
+    { "name": "elf-TTS-Automations", "kind": "client", "client": "elf", "path": "elf-TTS-Automations", "github": "sohunsanka-lang/elf-TTS-Automations", "markers": ["e.l.f."] },
+    { "name": "AmieTTSautomations", "kind": "client", "client": "amie", "path": "AmieTTSautomations", "github": "sohunsanka-lang/AmieTTSautomations", "markers": ["Amie", "amie"] },
+    { "name": "AP-TTS-Automations", "kind": "client", "client": "ap", "path": "AP-TTS-Automations", "github": "sohunsanka-lang/AP-TTS-Automations" },
+    { "name": "EtailRocket-TTS-Automations", "kind": "client", "client": "etailrocket", "path": "EtailRocket-TTS-Automations", "github": "sohunsanka-lang/EtailRocket-TTS-Automations", "markers": ["Etail Rocket", "EtailRocket"] },
+    { "name": "PopSockets-TTSAutomations", "kind": "client", "client": "popsockets", "path": "PopSockets-TTSAutomations", "github": "sohunsanka-lang/PopSockets-TTSAutomations", "markers": ["PopSockets", "popsockets"] },
+    { "name": "SeeqTTS", "kind": "client", "client": "seeq", "path": "SeeqTTS", "github": "sohunsanka-lang/SeeqTTS-", "markers": ["Seeq", "seeq"] },
+    { "name": "Sohva-TTS-Automations", "kind": "client", "client": "sohva", "path": "Sohva-TTS-Automations", "github": "sohunsanka-lang/Sohva-TTS-Automations", "markers": ["Sohva", "sohva"] },
+    { "name": "Solace-TTS-Automations", "kind": "client", "client": "solace", "path": "Solace-TTS-Automations", "ref": "HEAD", "note": "no GitHub remote and no main branch; indexed from the checked-out branch", "markers": ["Solace", "solace"] },
+    { "name": "Titan-TTS-Automations", "kind": "client", "client": "titan", "path": "Titan-TTS-Automations", "github": "Clankersapp/Titan-TTS-Automations", "markers": ["Titan", "titan"] }
+  ],
+  "sharedLibs": [
+    { "name": "paging", "match": "/engine/lib/(.+/)?paging\\.ts$", "importStem": "paging", "canon": { "repo": "Automations-for-Customers", "path": "skills/_template/engine/lib/paging.ts" } },
+    { "name": "slack", "match": "(^|/)lib/slack\\.ts$", "importStem": "slack", "canon": { "repo": "Automations-for-Customers", "path": "skills/_template/engine/lib/slack.ts" } },
+    { "name": "run-record", "match": "(^|/)lib/run-record\\.ts$", "importStem": "run-record", "canon": { "repo": "Automations-for-Customers", "path": "skills/_template/engine/lib/run-record.ts" } },
+    { "name": "cruva-client", "match": "(^|/)lib/cruva/client\\.ts$", "importStem": "cruva/client", "note": "the library itself carries two different ones (angle-tracker, weekly-exec-report)" },
+    { "name": "house-tokens", "match": "(^|/)kit/house-skin/tokens\\.json$", "importStem": "report-kit", "canon": { "repo": "clankers-report-kit", "path": "kit/house-skin/tokens.json" }, "note": "the report kit's colours and fonts" },
+    { "name": "legacy-house-tokens", "match": "house-skin/tokens\\.json$", "importStem": "house-skin", "note": "the older per-repo skin: each repo's lib/house-skin is its own master and sync-house-skin copies it into engines; retire it by moving engines to the kit" }
+  ]
+}
