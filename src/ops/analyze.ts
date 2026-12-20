@@ -135,9 +135,15 @@ export function analyzeCopy(fleet: Fleet, db: Database | null, entry: RepoEntry,
       let verdict: Verdict = SETTING_PATH.test(libPath) || (marked.length && marked.length === changed) ? "setting" : marked.length ? "mixed" : "fix";
       let detail = `${best.d.added.length}+ ${best.d.removed.length}- against the library version of ${best.date}`;
       let merged: Buffer | undefined;
+      // The same change made separately in the library: a text merge would keep both copies, so it is
+      // clean as text and broken as code (two declarations of one function).
+      const already = headBlob && headBlob !== best.blob && verdict !== "setting" ? alreadyInHead(libBlobs.get(best.blob)!, libBlobs.get(headBlob)!, best.d.added) : null;
       if (!headBlob) {
         verdict = verdict === "setting" ? verdict : "conflict";
         detail += "; the library has since deleted this file";
+      } else if (already) {
+        verdict = "conflict";
+        detail += `; the library already has ${already.have} of the ${already.of} lines this adds (the same change made there separately), so a merge would duplicate it`;
       } else if (verdict !== "setting") {
         if (headBlob === best.blob) merged = client;
         else {
@@ -153,6 +159,19 @@ export function analyzeCopy(fleet: Fleet, db: Database | null, entry: RepoEntry,
   }
   const have = new Set(files.map((f) => f.libPath));
   return { repo: entry.name, slug, root, sha: ref.sha, libSha: libRef.sha, files, libraryOnly: [...hist.head.keys()].filter((p) => !have.has(p)) };
+}
+
+/**
+ * How many of the client's added lines the library's current version already has, counting only lines
+ * with some substance that its starting version lacked. Null when too few to mean the change is there.
+ */
+export function alreadyInHead(base: Buffer, head: Buffer, added: string[]): { have: number; of: number } | null {
+  const set = (b: Buffer) => new Set(b.toString("utf8").split("\n").map((l) => l.trim()));
+  const baseLines = set(base);
+  const headLines = set(head);
+  const meaningful = added.map((l) => l.trim()).filter((l) => l.length > 3 && !baseLines.has(l));
+  const have = meaningful.filter((l) => headLines.has(l)).length;
+  return have >= 3 && have / meaningful.length >= 0.25 ? { have, of: meaningful.length } : null;
 }
 
 export function resolveCopyRef(entry: RepoEntry, ref?: string) {

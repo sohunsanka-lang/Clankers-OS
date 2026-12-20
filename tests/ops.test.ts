@@ -26,7 +26,10 @@ describe("backport sorting", () => {
       "engine/extra.ts": "new-file",
       "engine/lib/slack.ts": "fix",
       "engine/main.ts": "fix",
+      "engine/tests/main.test.ts": "fix",
+      "engine/util.ts": "conflict",
     });
+    expect(a.files.find((f) => f.path.endsWith("util.ts"))!.detail).toContain("the library already has 3 of the 3 lines this adds");
     const main = a.files.find((f) => f.path.endsWith("main.ts"))!;
     expect(main.merged!.toString()).toBe(MAIN_MERGED);
     expect(main.client!.toString()).toBe(MAIN_CLIENT);
@@ -49,9 +52,23 @@ describe("backport sorting", () => {
     expect(renderPlan(p)).toContain(`To run it: apply ${p.id}`);
   });
 
-  test("--include adds a new file", () => {
-    const p = planBackport(fx.fleet, mapFor(fx.fleet), "acme", "report", { include: ["engine/extra.ts"] });
-    expect(p.actions[0]!.steps.some((s) => s.type === "write" && s.path === "skills/report/engine/extra.ts")).toBe(true);
+  test("a change the library already made on its own is held back, not merged twice", () => {
+    const p = planBackport(fx.fleet, mapFor(fx.fleet), "acme", "report");
+    expect(p.actions[0]!.steps.some((s) => s.type === "write" && s.path.endsWith("util.ts"))).toBe(false);
+    expect(p.heldBack.find((h) => h.startsWith("engine/util.ts"))).toContain("so a merge would duplicate it; port it by hand");
+  });
+
+  test("a test change waits for the code it tests", () => {
+    const p = planBackport(fx.fleet, mapFor(fx.fleet), "acme", "report");
+    expect(p.actions[0]!.steps.some((s) => s.type === "write" && s.path.endsWith("main.test.ts"))).toBe(false);
+    expect(p.heldBack.find((h) => h.startsWith("engine/tests/main.test.ts"))).toContain("a test change, and 3 code file(s) of this copy are held back");
+  });
+
+  test("--include adds a new file or a held-back test", () => {
+    const p = planBackport(fx.fleet, mapFor(fx.fleet), "acme", "report", { include: ["engine/extra.ts", "engine/tests/main.test.ts"] });
+    const written = p.actions[0]!.steps.flatMap((s) => (s.type === "write" ? [s.path] : []));
+    expect(written).toContain("skills/report/engine/extra.ts");
+    expect(written).toContain("skills/report/engine/tests/main.test.ts");
   });
 
   test("two plans made at once never overwrite each other", () => {

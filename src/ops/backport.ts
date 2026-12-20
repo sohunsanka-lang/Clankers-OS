@@ -16,6 +16,8 @@ export function renderAnalysis(a: CopyAnalysis, showAll = false): string {
   ].join("\n");
 }
 
+const isTest = (p: string) => /(^|\/)(tests?|__tests__)\/|\.test\.[a-z]+$/.test(p);
+
 const matchesInclude = (f: FileVerdict, include: string[], slug: string) =>
   include.some((p) => f.libPath === p || f.libPath === `skills/${slug}/${p}` || f.path === p);
 
@@ -25,12 +27,17 @@ export function planBackport(fleet: Fleet, db: Database | null, repoQuery: strin
   const lib = libraryOf(fleet);
   const a = analyzeCopy(fleet, db, entry, slug, o.ref ? { ref: o.ref } : {});
   const include = o.include ?? [];
-  const take = a.files.filter((f) =>
+  const wanted = a.files.filter((f) =>
     f.verdict === "fix" ||
     ((f.verdict === "mixed" || f.verdict === "new-file") && matchesInclude(f, include, slug)));
+  // A test change in a copy whose code is partly held back most likely tests that code, so it would not
+  // compile in the library without it.
+  const heldCode = a.files.filter((f) => !wanted.includes(f) && !isTest(f.libPath) && ["mixed", "conflict", "new-file"].includes(f.verdict));
+  const take = wanted.filter((f) => !(isTest(f.libPath) && f.verdict === "fix" && heldCode.length && !matchesInclude(f, include, slug)));
   const heldBack = a.files.filter((f) => !take.includes(f) && !["same", "behind"].includes(f.verdict)).map((f) => {
     const p = f.libPath.replace(`skills/${slug}/`, "");
     switch (f.verdict) {
+      case "fix": return `${p}: a test change, and ${heldCode.length} code file(s) of this copy are held back, so it most likely tests code the library does not have yet; port it with them, or re-plan with --include ${p}`;
       case "setting": case "client-file": return `${p}: client-specific (${f.verdict}); it belongs in ${entry.name}'s config, not the library`;
       case "mixed": return `${p}: mixes a fix with client-specific lines; read the diff, then re-plan with --include ${p} if the whole change should go in`;
       case "conflict": return `${p}: ${f.detail}; port it by hand`;
