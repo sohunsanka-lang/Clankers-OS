@@ -42,6 +42,10 @@ export const MAIN_MERGED = MAIN_V2.replace("l2 = 2;", "l2 = 22;");
 export const CONF_V1 = lines(6, (i) => `export const c${i} = ${i};`);
 export const CONF_V2 = CONF_V1.replace("c5 = 5;", "c5 = 50;");
 export const SLACK = "export const slack = 1;\n";
+/** A helper the library and the client each added on their own, at different ends of the file. */
+const UTIL_V1 = lines(4, (i) => `export const u${i} = ${i};`);
+const HELPER = "export function helper(x: number): number {\n  const doubled = x * 2;\n  return doubled + 1;\n}\n";
+const TEST_V1 = 'import { l1 } from "../main.ts";\ntest(l1);\n';
 export const SLACK_CLIENT = "export const slack = 2;\n";
 const TOKENS_V1 = '{ "ink": "#000000" }\n';
 const TOKENS_V2 = '{ "ink": "#111111" }\n';
@@ -62,7 +66,8 @@ export interface Fixture {
  *   kit      two versions of the house tokens.
  *   template pins the library's first commit with an untouched copy, and carries kit v1.
  *   client   no lock; its copy of the report skill has a clean fix (main.ts, slack.ts), a client setting
- *            (SKILL.md names the shop), a conflict (conf.ts), a new file, a config and a skill of its own.
+ *            (SKILL.md names the shop), a conflict (conf.ts), a helper the library also added on its own
+ *            (util.ts), a test change (tests/main.test.ts), a new file, a config and a skill of its own.
  */
 export function buildFixture(o: { libCheck?: string } = {}): Fixture {
   resetCaches();
@@ -76,9 +81,14 @@ export function buildFixture(o: { libCheck?: string } = {}): Fixture {
       "skills/report/engine/main.ts": MAIN_V1,
       "skills/report/engine/conf.ts": CONF_V1,
       "skills/report/engine/lib/slack.ts": SLACK,
+      "skills/report/engine/util.ts": UTIL_V1,
+      "skills/report/engine/tests/main.test.ts": TEST_V1,
       "skills/_template/engine/lib/slack.ts": SLACK,
     },
-    { "skills/report/SKILL.md": SKILL_V2, "skills/report/engine/main.ts": MAIN_V2, "skills/report/engine/conf.ts": CONF_V2 },
+    {
+      "skills/report/SKILL.md": SKILL_V2, "skills/report/engine/main.ts": MAIN_V2, "skills/report/engine/conf.ts": CONF_V2,
+      "skills/report/engine/util.ts": UTIL_V1 + HELPER,
+    },
   ]) as [string, string];
   const local = commit(p.lib, { "skills/report/SKILL.md": "# local only, never pushed\n" }, "local");
   const [k1, k2] = makeRepo(p.kit, [{ "kit/house-skin/tokens.json": TOKENS_V1 }, { "kit/house-skin/tokens.json": TOKENS_V2 }]) as [string, string];
@@ -90,6 +100,8 @@ export function buildFixture(o: { libCheck?: string } = {}): Fixture {
     "skills/report/engine/main.ts": MAIN_V1,
     "skills/report/engine/conf.ts": CONF_V1,
     "skills/report/engine/lib/slack.ts": SLACK,
+    "skills/report/engine/util.ts": UTIL_V1,
+    "skills/report/engine/tests/main.test.ts": TEST_V1,
     "lib/report-kit/MANIFEST.json": JSON.stringify({ commit: k1, synced: "2026-01-01", files: {} }) + "\n",
     "lib/report-kit/kit/house-skin/tokens.json": TOKENS_V1,
     ".github/workflows/ci.yml": "jobs:\n  check:\n    steps:\n      - run: bun run check\n",
@@ -101,6 +113,8 @@ export function buildFixture(o: { libCheck?: string } = {}): Fixture {
     "skills/report/engine/conf.ts": CONF_V1.replace("c5 = 5;", "c5 = 55;"),
     "skills/report/engine/lib/slack.ts": SLACK_CLIENT,
     "skills/report/engine/extra.ts": "export const extra = true;\n",
+    "skills/report/engine/util.ts": HELPER + UTIL_V1,
+    "skills/report/engine/tests/main.test.ts": TEST_V1 + "test(l2);\n",
     "skills/own/SKILL.md": "---\nname: own\ndescription: Only Acme has this.\n---\n# Own\n",
     "configs/report.json": '{ "shop": "acme" }\n',
     ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: bun test\n",

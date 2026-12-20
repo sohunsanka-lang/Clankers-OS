@@ -36,7 +36,7 @@ describe("index of a small fleet", () => {
   });
 
   test("an untouched copy of an older library version is behind, pinned and at its pin", () => {
-    expect(copy("template", "report")).toMatchObject({ status: "behind", in_library: 1, pinned: 1, lock_ok: 1, behind: 3, edited: 0 });
+    expect(copy("template", "report")).toMatchObject({ status: "behind", in_library: 1, pinned: 1, lock_ok: 1, behind: 4, edited: 0 });
     const r = db.query("SELECT lock_commit, lock_behind, kit_status, kit_behind, ci_runs_check FROM repos WHERE name = 'template'").get();
     expect(r).toMatchObject({ lock_commit: fx.lib.c1, lock_behind: 1, kit_status: "behind", kit_behind: 1, ci_runs_check: 1 });
   });
@@ -63,7 +63,7 @@ describe("index of a small fleet", () => {
     expect(drift(db, fx.fleet, "slack")).toContain("4 copies in 3 repos, 2 different versions.");
     const d = drift(db, fx.fleet, "report");
     expect(d).toContain("template");
-    expect(d).toContain("engine/conf.ts, engine/lib/slack.ts +1 more");
+    expect(d).toContain("engine/conf.ts, engine/lib/slack.ts +3 more");
     expect(where(db, "report")).toMatch(/acme-repo\s+edited\s+no\s+1/);
     expect(impact(db, fx.fleet, "slack")).toContain("reaches 3 repos");
     expect(() => where(db, "nope")).toThrow("no skill");
